@@ -1,0 +1,92 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { motion } from "framer-motion";
+
+export default function MLBStatsTracker() {
+  const [players, setPlayers] = useState([
+    { name: "Aaron Judge", team: "NYY", avg: 0.282, hr: 62, rbi: 131 },
+    { name: "Shohei Ohtani", team: "LAD", avg: 0.304, hr: 44, rbi: 95 },
+  ]);
+  const [form, setForm] = useState({ name: "", team: "", avg: "", hr: "", rbi: "" });
+  const [search, setSearch] = useState("");
+
+  const addPlayer = () => {
+    if (!form.name) return;
+    setPlayers([
+      ...players,
+      { ...form, avg: parseFloat(form.avg), hr: parseInt(form.hr), rbi: parseInt(form.rbi) },
+    ]);
+    setForm({ name: "", team: "", avg: "", hr: "", rbi: "" });
+  };
+
+  const filtered = players.filter(
+    (p) =>
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.team.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="p-6 grid gap-6">
+      <motion.h1
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-3xl font-bold"
+      >
+        MLB Player Stats Tracker
+      </motion.h1>
+
+      <Card className="rounded-2xl shadow">
+        <CardHeader>
+          <CardTitle>Add Player</CardTitle>
+        </CardHeader>
+        <CardContent className="grid md:grid-cols-6 gap-3">
+          <Input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input placeholder="Team" value={form.team} onChange={(e) => setForm({ ...form, team: e.target.value })} />
+          <Input placeholder="AVG" value={form.avg} onChange={(e) => setForm({ ...form, avg: e.target.value })} />
+          <Input placeholder="HR" value={form.hr} onChange={(e) => setForm({ ...form, hr: e.target.value })} />
+          <Input placeholder="RBI" value={form.rbi} onChange={(e) => setForm({ ...form, rbi: e.target.value })} />
+          <Button onClick={addPlayer}>Add</Button>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl shadow">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Players</CardTitle>
+          <Input
+            placeholder="Search by name or team..."
+            className="max-w-xs"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Team</TableHead>
+                <TableHead>AVG</TableHead>
+                <TableHead>HR</TableHead>
+                <TableHead>RBI</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((p, i) => (
+                <TableRow key={i}>
+                  <TableCell>{p.name}</TableCell>
+                  <TableCell>{p.team}</TableCell>
+                  <TableCell>{p.avg}</TableCell>
+                  <TableCell>{p.hr}</TableCell>
+                  <TableCell>{p.rbi}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
